@@ -5,6 +5,11 @@ const mysql = require("mysql2");
 // ~ step two : initiate express
 let app = express();
 
+// ! Middleware ()
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
 // ~ step four : setup db connection
 let myDBconnection = mysql.createConnection({
   user: "crudpracticeuser",
@@ -33,6 +38,67 @@ let myDBconnection = mysql.createConnection({
 //     console.log(`server is listening to port ${PORT}`);
 //   }
 // });
+
+// ~ step seven : test api creation
+
+app.get("/test", (req, res) => {
+  res.send("backend is working!");
+});
+
+// ~ step eight : create table
+app.get("/createTable", (req, res) => {
+  let tableSchema = `CREATE TABLE if not exists userInfo(
+    user_id int auto_increment,
+    user_first_name varchar(255) null,
+    user_last_name varchar(255) null,
+    user_email varchar(255) not null,
+    user_batch varchar(255) not null,
+    user_group varchar(255) not null,
+    user_course varchar(255) not null,
+    PRIMARY KEY(user_id)
+    )`;
+
+  myDBconnection.query(tableSchema, (err, data, field) => {
+    // ! err : if there is any error while executing .. display
+    //! data : if there any incoming data from db
+    //! field : any additional data about the incoming data
+
+    if (err) {
+      console.log(err);
+    } else {
+      res.send("Table created successfully");
+    }
+  });
+});
+
+//~ step nine : data insertion
+app.post("/createUser", (req, res) => {
+  const { firstName, lastName, email, batch, group, course } = req.body;
+
+  let insertQuery = `
+    INSERT INTO userInfo(
+      user_first_name,
+      user_last_name,
+      user_email,
+      user_batch,
+      user_group,
+      user_course
+    )
+    VALUES (?, ?, ?, ?, ?, ?)   
+  `;
+
+  myDBconnection.query(
+    insertQuery,
+    [firstName, lastName, email, batch, group, course],
+    (err, data, field) => {
+      if (err) {
+        console.log(err);
+      } else {
+        res.send("data inserted successfully");
+      }
+    },
+  );
+});
 // ! better way of db and server connection (step six and three combined)
 
 async function startServer() {
