@@ -1,6 +1,7 @@
 // ~ step one : import modules
 const express = require("express");
 const mysql = require("mysql2");
+const cors = require("cors");
 
 // ~ step two : initiate express
 let app = express();
@@ -9,6 +10,7 @@ let app = express();
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use(cors());
 
 // ~ step four : setup db connection
 let myDBconnection = mysql.createConnection({
@@ -139,6 +141,25 @@ app.patch("/user/:user_id", (req, res) => {
     },
   );
 });
+
+// ~ step twelve : delete user data
+
+app.delete("/user/:user_id", (req, res) => {
+  const { user_id } = req.params;
+  let deleteQuery = `
+    DELETE FROM userInfo
+    WHERE user_id = ?
+  `;
+
+  myDBconnection.query(deleteQuery, [user_id], (err, data, field) => {
+    if (err) {
+      console.log(err);
+    } else {
+      res.send("user data deleted!");
+    }
+  });
+});
+
 // ! better way of db and server connection (step six and three combined)
 
 async function startServer() {
@@ -149,7 +170,7 @@ async function startServer() {
         return;
       } else {
         console.log("Database connected successfully");
-        let PORT = 4678;
+        let PORT = 8991;
         app.listen(PORT, () => {
           console.log(`Server is listening on localhost:${PORT}`);
         });
