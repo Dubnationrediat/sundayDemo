@@ -99,6 +99,46 @@ app.post("/createUser", (req, res) => {
     },
   );
 });
+
+// ~ step ten : getting user data
+app.get("/getUserData", (req, res) => {
+  let getAllUsersQuery = `
+    SELECT * FROM userInfo   
+  `;
+
+  myDBconnection.query(getAllUsersQuery, (err, data, fields) => {
+    if (err) {
+      console.log(err);
+    } else {
+      res.send(data);
+    }
+  });
+});
+
+// & if you want to select in ASC DES  : SELECT * FROM userInfo ORDER BY id ASC/DESC , SELECT * FROM userInfo WHERE user_id =?
+
+// ~ step eleven : update single data
+app.patch("/user/:user_id", (req, res) => {
+  const { user_id } = req.params;
+  const { user_group } = req.body;
+  let updateQuery = `
+    UPDATE userInfo
+    SET user_group = ?
+    WHERE user_id = ?
+  `;
+
+  myDBconnection.query(
+    updateQuery,
+    [user_group, user_id],
+    (err, data, field) => {
+      if (err) {
+        console.log(err);
+      } else {
+        res.send("user info updated!");
+      }
+    },
+  );
+});
 // ! better way of db and server connection (step six and three combined)
 
 async function startServer() {
